@@ -63,8 +63,8 @@ it can read a scalar. Calling it every step serializes training against the GPU 
   `torch.nn.utils.clip_grad_norm_` and **discards the returned norm**. Reading that tensor
   would sync every step; not reading it is what keeps the clip free.
 - `src/jimmylabs/inference/generate.py` — the generation loop has no `.item()`/`.cpu()` at
-  all; the `float('Inf')` at `:49`/`:69` are Python constants, not device reads, and the
-  cache-trim test at `:17` compares `Tensor.size()`, which is a Python int.
+  all; the `float('Inf')` at `:59`/`:79` are Python constants, not device reads, and the
+  cache-reuse test at `:28` compares `Tensor.size()`, which is a Python int.
 
 The remaining `print`s (`scripts/train.py:37`, `:53`) run once at startup, outside the loop.
 
@@ -83,8 +83,8 @@ the heap entirely. What #5 asks for is that *batches* cross the boundary once, w
 
 ### #8 — Efficient sampling → deferred, with the trigger written down
 
-`src/jimmylabs/inference/generate.py:47` already uses `torch.topk` for top-k, which avoids a
-full sort. `:56` uses a full `torch.sort` over the vocabulary for top-p.
+`src/jimmylabs/inference/generate.py:57` already uses `torch.topk` for top-k, which avoids a
+full sort. `:66` uses a full `torch.sort` over the vocabulary for top-p.
 
 That sort is **computationally negligible at our scale and will stay that way for v0.1–v0.3**:
 the vocabulary is ~65 characters for Shakespeare and ~138 for TinyStories
